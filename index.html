@@ -104,6 +104,7 @@ article p { margin: 0 0 1.1em; }
 @media (max-width: 520px) { .buddy { width: 72px; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); } .wrap { padding-bottom: 130px; } }
 @media (prefers-reduced-motion: reduce) { .buddy img, .buddy .body, .heart { animation: none !important; } }
 </style>
+<script data-goatcounter="https://yizuui.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -188,6 +189,28 @@ renderList();
 addEventListener("hashchange", route);
 route();
 
+
+// page views (GoatCounter): count each view, including switching pages inside the site
+(() => {
+  function pathFor(h) {
+    h = h.replace(/^#/, "");
+    if (!h || h === "home") return ["/", "home"];
+    if (h === "posts" || h === "blog") return ["/posts", "posts"];
+    if (h === "about") return ["/about", "about"];
+    if (h.startsWith("p-")) { const p = POSTS.find(x => x.slug === h.slice(2)); return ["/p/" + h.slice(2), p ? p.title : h.slice(2)]; }
+    return ["/", "home"];
+  }
+  let pending = null;
+  function send() {
+    if (!pending) return;
+    if (window.goatcounter && window.goatcounter.count) { const [path, title] = pending; pending = null; window.goatcounter.count({ path, title }); }
+  }
+  function track() { pending = pathFor(location.hash); send(); }
+  const gc = document.querySelector("script[data-goatcounter]");
+  if (gc) gc.addEventListener("load", send);
+  addEventListener("hashchange", track);
+  track();
+})();
 
 // warm the web fonts used on hidden pages so they don't swap in (and jump size) on first click
 if (document.fonts && document.fonts.load) {
